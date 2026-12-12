@@ -13,6 +13,8 @@ import asyncio
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.storage.memory import MemoryStorage
+import re
+from db import create_table, save_application
 
 bot = Bot(
     token = '8700870573:AAGPlOfuiacKO3g-VYGYGDGINAHW72bJN04',
@@ -187,22 +189,33 @@ async def name_FSM(message:Message, state: FSMContext):
 
 @dp.message(Registration.date)
 async def name_FSM(message:Message, state: FSMContext):
+    # language = user_languages.get(message.from_user.id, "ru")
+    date = message.text.strip()
+    pattern = r"^\d{2}\.\d{2}\.\d{4}$"
+    if not re.fullmatch(pattern, date):
+        await message.answer("You enter date not correct? format is: DD.MM.YYYY")
+        return
     await state.update_data(date=message.text)
     data = await state.get_data()
-    print(data)
+    save_application(
+        telegram_id=message.from_user.id,
+        name=data["name"],
+        number=data["number"],
+        date=data["date"]
+    )
     await message.answer("Thank you, you request sent.")
     await state.clear()
 
 async def main():
+    create_table()
     await dp.start_polling(bot)
 
-    import re
-    phone_number = "1234567890"
-    pattern = r"^\d{10}$"  
-    if re.match(pattern, phone_number):
-        print("Correct phone number")
-    else:
-        print("Incorrect phone number")
+    # phone_number = "1234567890"
+    # pattern = r"^\d{10}$"  
+    # if re.match(pattern, phone_number):
+    #     print("Correct phone number")
+    # else:
+    #     print("Incorrect phone number")
 
 if __name__=="__main__":
     asyncio.run(main())
