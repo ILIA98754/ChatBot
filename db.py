@@ -43,6 +43,17 @@ DB_DIR.mkdir(exist_ok=True)
 DB_NAME = DB_DIR / "ChatBot.db"
 
 def create_table():
+    """
+    create the application table.
+
+    Columns:
+        id: Unique application identifier.
+        telegram_id: Telegram user ID.
+        name: user's name.
+        phone: user's phone number.
+        date: registration date.
+    """
+
     connection = sqlite3.connect(DB_NAME)
     cursor = connection.cursor()
 
@@ -57,6 +68,19 @@ def create_table():
     """)
 
 def save_application(telegram_id, name, phone, date):
+    """
+    Save a users applications
+    
+    Args: 
+        id: Unique application identifier.
+        telegram_id: Telegram user ID.
+        name: user's name.
+        phone: user's phone number.
+        date: registration date.
+
+    Process:
+        Insert application data into the "applications" table.
+    """
     connection = sqlite3.connect(DB_NAME)
     cursor = connection.cursor()
 

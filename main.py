@@ -1,5 +1,9 @@
 # print("The project chat-Bot is here!")
 # 8700870573:AAGPlOfuiacKO3g-VYGYGDGINAHW72bJN04
+# =========================
+# IMPORT
+# =========================
+# Import library and function for Chat Bot.
 from aiogram import Bot, Dispatcher
 from aiogram.enums import ParseMode
 from aiogram.client.default import DefaultBotProperties
@@ -17,11 +21,15 @@ import re
 from db import create_table, save_application
 
 bot = Bot(
-    token = '8700870573:AAGPlOfuiacKO3g-VYGYGDGINAHW72bJN04',
+    token = '8700870573:AAGPlOfuiacKO3g-VYGYGDGINAHW72bJN04', # 'Your token BOTFATHER'
     default = DefaultBotProperties(parse_mode=ParseMode.HTML)
 )
 dp = Dispatcher(storage=MemoryStorage())
 
+# =========================
+# MESSAGE HANDLERS
+# =========================
+# Handler the /start command 
 user_languages = {}
 # Create variable user_games - help us to save the game which select the user 
 user_games = {}
@@ -32,6 +40,10 @@ async def echo(message: Message):
         "What language to speak do you prefer?\n"
         "Enter: RU or EN", reply_markup=keyb)
     
+# =========================
+# KEYBOARDS
+# =========================
+# Create language selection keyboard
 @dp.message(F.text == "🇷🇺 RU")
 async def russian(message: Message):
     user_languages[message.from_user.id] ="ru"
@@ -187,9 +199,13 @@ async def name_FSM(message:Message, state: FSMContext):
     await state.update_data(number=message.text)
     await state.set_state(Registration.date)
 
+# =========================
+# DATABASE
+# =========================
+# Save application to database
 @dp.message(Registration.date)
 async def name_FSM(message:Message, state: FSMContext):
-    # language = user_languages.get(message.from_user.id, "ru")
+    language = user_languages.get(message.from_user.id, "ru")
     date = message.text.strip()
     pattern = r"^\d{2}\.\d{2}\.\d{4}$"
     if not re.fullmatch(pattern, date):
@@ -203,9 +219,13 @@ async def name_FSM(message:Message, state: FSMContext):
         number=data["number"],
         date=data["date"]
     )
-    await message.answer("Thank you, you request sent.")
+    await message.answer("Thank you, you request sent."), reply_markup=create_menu(language)
     await state.clear()
 
+# =========================
+# MESSAGE HANDLERS
+# =========================
+# When start work bot, call the function create_table()
 async def main():
     create_table()
     await dp.start_polling(bot)
